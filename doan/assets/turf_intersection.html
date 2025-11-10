@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <style>
+    #map { height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    var map = L.map('map').setView([20.843, 106.958], 11.5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    function drawPolygons(drawnPolygon, forestPolygons) {
+      // Draw user polygon
+      L.geoJSON(drawnPolygon, { style: { color: 'blue', fillOpacity: 0.4 } }).addTo(map);
+
+      // Draw forest polygons
+      forestPolygons.forEach(forest => {
+        L.geoJSON(forest, { style: { color: 'green', fillOpacity: 0.4 } }).addTo(map);
+      });
+
+      // Calculate and draw intersections
+      const drawnTurf = turf.polygon(drawnPolygon.geometry.coordinates);
+      forestPolygons.forEach(forest => {
+        const intersection = turf.intersect(drawnTurf, turf.polygon(forest.geometry.coordinates));
+        if (intersection) {
+          L.geoJSON(intersection, { style: { color: 'red', fillOpacity: 0.5 } }).addTo(map);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
